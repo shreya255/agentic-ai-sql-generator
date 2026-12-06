@@ -3,7 +3,7 @@
     python main.py -q "Top 5 customers by number of orders"
     python main.py -q "..." --show-trace --json
     python main.py --demo
-    python main.py --interactive          # REPL that keeps conversation memory
+    python main.py                        # interactive REPL (same as --interactive)
     python main.py --serve                # FastAPI on API_HOST:API_PORT
     python -m eval.benchmark              # evaluation
 """
@@ -112,9 +112,14 @@ def main(argv: Optional[list[str]] = None) -> int:
             print_state(agent.process(q), show_trace=True, max_rows=5)
         return 0
 
-    if args.interactive:
+    # With no question, default to the REPL when run from a terminal (e.g. an editor's Run
+    # button); when stdin is piped/redirected, fall through to the help text instead.
+    interactive = args.interactive or (not args.question and sys.stdin.isatty())
+    if interactive:
         session = args.session or str(uuid.uuid4())
-        print(f"Session {session[:8]} - ask questions, 'exit' to quit.")
+        print(f"Agentic SQL - session {session[:8]}. Ask a question about the demo database,")
+        print("e.g. 'Total revenue by product category'. Type 'exit' to quit, "
+              "or run with --help for other modes.")
         while True:
             try:
                 q = input("\n? ").strip()
@@ -149,6 +154,7 @@ def run_benchmark() -> None:
 
 
 def run_server() -> None:
+    # pyrefly: ignore[missing-import]
     import uvicorn
 
     settings = get_settings()
