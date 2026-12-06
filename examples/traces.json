@@ -1,0 +1,637 @@
+[
+  {
+    "scenario": "successful_query",
+    "question": "How many employees are in each department?",
+    "status": "completed",
+    "answer": "Found 5 results. Top: department name Engineering, employee count 12; department name HR, employee count 12; department name Finance, employee count 9 (and 2 more).",
+    "sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name ORDER BY employee_count DESC",
+    "columns": [
+      "department_name",
+      "employee_count"
+    ],
+    "results": [
+      {
+        "department_name": "Engineering",
+        "employee_count": 12
+      },
+      {
+        "department_name": "HR",
+        "employee_count": 12
+      },
+      {
+        "department_name": "Finance",
+        "employee_count": 9
+      },
+      {
+        "department_name": "Sales",
+        "employee_count": 9
+      },
+      {
+        "department_name": "Marketing",
+        "employee_count": 8
+      }
+    ],
+    "row_count": 5,
+    "truncated": false,
+    "confidence": 0.85,
+    "caveats": [],
+    "attempts": 1,
+    "corrections": [],
+    "errors": [],
+    "trace": [
+      {
+        "step": "analyze_intent",
+        "phase": "intent_analysis",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "entities": [
+            "departments",
+            "employees"
+          ],
+          "metrics": [
+            "how many"
+          ],
+          "filters": [],
+          "aggregations": [],
+          "time_constraints": [],
+          "join_hints": [],
+          "is_ambiguous": false,
+          "ambiguity_reasons": [],
+          "clarification_questions": []
+        }
+      },
+      {
+        "step": "discover_schema",
+        "phase": "schema_discovery",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "tables_total": 6,
+          "tables_linked": [
+            "customers",
+            "departments",
+            "employees",
+            "order_items",
+            "orders",
+            "products"
+          ],
+          "cache_hit": false
+        }
+      },
+      {
+        "step": "create_plan",
+        "phase": "planning",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "plan_id": "67d12371",
+          "strategy": "single_query",
+          "sub_plans": [
+            {
+              "step_id": "2a07cf4e",
+              "description": "Answer with one SQL query",
+              "tables_involved": [
+                "departments",
+                "employees"
+              ],
+              "depends_on": []
+            }
+          ],
+          "reasoning": "The question can be answered with joins and aggregation.",
+          "estimated_complexity": "medium"
+        }
+      },
+      {
+        "step": "generate_sql",
+        "phase": "sql_generation",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name ORDER BY employee_count DESC"
+        }
+      },
+      {
+        "step": "validate_sql",
+        "phase": "validation",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "is_valid": true,
+          "issues": [],
+          "revised_by_reviewer": false
+        }
+      },
+      {
+        "step": "execute_sql",
+        "phase": "execution",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "row_count": 5,
+          "truncated": false
+        }
+      },
+      {
+        "step": "verify_results",
+        "phase": "result_verification",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "is_verified": true,
+          "confidence": 0.9,
+          "issues": []
+        }
+      },
+      {
+        "step": "synthesize_answer",
+        "phase": "answer_synthesis",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "answer": "Found 5 results. Top: department name Engineering, employee count 12; department name HR, employee count 12; department name Finance, employee count 9 (and 2 more).",
+          "confidence": 0.85,
+          "caveats": []
+        }
+      }
+    ],
+    "llm_usage": {
+      "llm_calls": 6,
+      "prompt_tokens": 2951,
+      "completion_tokens": 264,
+      "total_tokens": 3215,
+      "calls_by_purpose": {
+        "intent": 1,
+        "plan": 1,
+        "generate": 1,
+        "validate": 1,
+        "verify": 1,
+        "synthesize": 1
+      }
+    }
+  },
+  {
+    "scenario": "self_correction",
+    "question": "Total revenue by product category",
+    "status": "completed",
+    "answer": "Found 6 results. Top: category Clothing, revenue 243,270.24; category Books, revenue 215,475.55; category Electronics, revenue 155,293.06 (and 3 more).",
+    "sql": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY revenue DESC",
+    "columns": [
+      "category",
+      "revenue"
+    ],
+    "results": [
+      {
+        "category": "Clothing",
+        "revenue": 243270.24
+      },
+      {
+        "category": "Books",
+        "revenue": 215475.55
+      },
+      {
+        "category": "Electronics",
+        "revenue": 155293.06
+      },
+      {
+        "category": "Software",
+        "revenue": 118814.83
+      },
+      {
+        "category": "Hardware",
+        "revenue": 97489.64
+      }
+    ],
+    "row_count": 6,
+    "truncated": false,
+    "confidence": 0.85,
+    "caveats": [],
+    "attempts": 2,
+    "corrections": [
+      {
+        "attempt_number": 1,
+        "original_sql": "SELECT p.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY p.category_name ORDER BY revenue DESC",
+        "corrected_sql": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY revenue DESC",
+        "error_addressed": "Unknown column: category_name",
+        "strategy": "llm_error_recovery:unknown_column",
+        "success": true,
+        "details": "Column 'category_name' does not exist; closest is 'category'"
+      }
+    ],
+    "errors": [
+      {
+        "phase": "validation",
+        "error_type": "unknown_column",
+        "message": "Unknown column: category_name",
+        "attempt": 0,
+        "sql_attempted": "SELECT p.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY p.category_name ORDER BY revenue DESC"
+      }
+    ],
+    "trace": [
+      {
+        "step": "analyze_intent",
+        "phase": "intent_analysis",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "entities": [
+            "products",
+            "orders"
+          ],
+          "metrics": [
+            "total",
+            "revenue"
+          ],
+          "filters": [],
+          "aggregations": [],
+          "time_constraints": [],
+          "join_hints": [],
+          "is_ambiguous": false,
+          "ambiguity_reasons": [],
+          "clarification_questions": []
+        }
+      },
+      {
+        "step": "discover_schema",
+        "phase": "schema_discovery",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "tables_total": 6,
+          "tables_linked": [
+            "customers",
+            "departments",
+            "employees",
+            "order_items",
+            "orders",
+            "products"
+          ],
+          "cache_hit": true
+        }
+      },
+      {
+        "step": "create_plan",
+        "phase": "planning",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "plan_id": "44b323db",
+          "strategy": "single_query",
+          "sub_plans": [
+            {
+              "step_id": "b83c2606",
+              "description": "Answer with one SQL query",
+              "tables_involved": [
+                "products",
+                "orders"
+              ],
+              "depends_on": []
+            }
+          ],
+          "reasoning": "The question can be answered with joins and aggregation.",
+          "estimated_complexity": "medium"
+        }
+      },
+      {
+        "step": "generate_sql",
+        "phase": "sql_generation",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "sql": "SELECT p.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY p.category_name ORDER BY revenue DESC"
+        }
+      },
+      {
+        "step": "validate_sql",
+        "phase": "validation",
+        "attempt": 0,
+        "success": false,
+        "error": "Unknown column: category_name",
+        "output": {
+          "is_valid": false,
+          "issues": [
+            "Unknown column: category_name"
+          ],
+          "revised_by_reviewer": false
+        }
+      },
+      {
+        "step": "recover_from_error",
+        "phase": "error_recovery",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "root_cause": "Column 'category_name' does not exist; closest is 'category'",
+          "corrected_sql": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY revenue DESC"
+        }
+      },
+      {
+        "step": "validate_sql",
+        "phase": "validation",
+        "attempt": 1,
+        "success": true,
+        "error": null,
+        "output": {
+          "is_valid": true,
+          "issues": [],
+          "revised_by_reviewer": false
+        }
+      },
+      {
+        "step": "execute_sql",
+        "phase": "execution",
+        "attempt": 1,
+        "success": true,
+        "error": null,
+        "output": {
+          "row_count": 6,
+          "truncated": false
+        }
+      },
+      {
+        "step": "verify_results",
+        "phase": "result_verification",
+        "attempt": 1,
+        "success": true,
+        "error": null,
+        "output": {
+          "is_verified": true,
+          "confidence": 0.9,
+          "issues": []
+        }
+      },
+      {
+        "step": "synthesize_answer",
+        "phase": "answer_synthesis",
+        "attempt": 1,
+        "success": true,
+        "error": null,
+        "output": {
+          "answer": "Found 6 results. Top: category Clothing, revenue 243,270.24; category Books, revenue 215,475.55; category Electronics, revenue 155,293.06 (and 3 more).",
+          "confidence": 0.85,
+          "caveats": []
+        }
+      }
+    ],
+    "llm_usage": {
+      "llm_calls": 7,
+      "prompt_tokens": 3707,
+      "completion_tokens": 384,
+      "total_tokens": 4091,
+      "calls_by_purpose": {
+        "intent": 1,
+        "plan": 1,
+        "generate": 1,
+        "recover": 1,
+        "validate": 1,
+        "verify": 1,
+        "synthesize": 1
+      }
+    }
+  },
+  {
+    "scenario": "clarification_needed",
+    "question": "Show me the numbers",
+    "status": "clarification_needed",
+    "answer": "I need a bit more detail: Which data are you interested in (employees, customers, orders, products)? Which metric should I compute?",
+    "sql": null,
+    "columns": [],
+    "results": [],
+    "row_count": 0,
+    "truncated": false,
+    "confidence": null,
+    "caveats": [],
+    "attempts": 0,
+    "corrections": [],
+    "errors": [],
+    "trace": [
+      {
+        "step": "analyze_intent",
+        "phase": "intent_analysis",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "entities": [],
+          "metrics": [
+            "number",
+            "show"
+          ],
+          "filters": [],
+          "aggregations": [],
+          "time_constraints": [],
+          "join_hints": [],
+          "is_ambiguous": true,
+          "ambiguity_reasons": [
+            "No known business entity mentioned"
+          ],
+          "clarification_questions": [
+            "Which data are you interested in (employees, customers, orders, products)?",
+            "Which metric should I compute?"
+          ]
+        }
+      }
+    ],
+    "llm_usage": {
+      "llm_calls": 1,
+      "prompt_tokens": 202,
+      "completion_tokens": 87,
+      "total_tokens": 289,
+      "calls_by_purpose": {
+        "intent": 1
+      }
+    }
+  },
+  {
+    "scenario": "time_series",
+    "question": "What is the monthly revenue for 2024?",
+    "status": "completed",
+    "answer": "Found 12 results. Top: month 2024-01, revenue 33,916.39; month 2024-02, revenue 17,593.07; month 2024-03, revenue 47,446.75 (and 9 more).",
+    "sql": "SELECT strftime('%Y-%m', o.order_date) AS month, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2024' GROUP BY month ORDER BY month",
+    "columns": [
+      "month",
+      "revenue"
+    ],
+    "results": [
+      {
+        "month": "2024-01",
+        "revenue": 33916.39
+      },
+      {
+        "month": "2024-02",
+        "revenue": 17593.07
+      },
+      {
+        "month": "2024-03",
+        "revenue": 47446.75
+      },
+      {
+        "month": "2024-04",
+        "revenue": 12980.48
+      },
+      {
+        "month": "2024-05",
+        "revenue": 20971.61
+      }
+    ],
+    "row_count": 12,
+    "truncated": false,
+    "confidence": 0.85,
+    "caveats": [],
+    "attempts": 1,
+    "corrections": [],
+    "errors": [],
+    "trace": [
+      {
+        "step": "analyze_intent",
+        "phase": "intent_analysis",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "entities": [
+            "orders"
+          ],
+          "metrics": [
+            "revenue"
+          ],
+          "filters": [],
+          "aggregations": [],
+          "time_constraints": [
+            "2024"
+          ],
+          "join_hints": [],
+          "is_ambiguous": false,
+          "ambiguity_reasons": [],
+          "clarification_questions": []
+        }
+      },
+      {
+        "step": "discover_schema",
+        "phase": "schema_discovery",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "tables_total": 6,
+          "tables_linked": [
+            "customers",
+            "departments",
+            "employees",
+            "order_items",
+            "orders",
+            "products"
+          ],
+          "cache_hit": true
+        }
+      },
+      {
+        "step": "create_plan",
+        "phase": "planning",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "plan_id": "3b5d24b9",
+          "strategy": "single_query",
+          "sub_plans": [
+            {
+              "step_id": "abb52ffb",
+              "description": "Answer with one SQL query",
+              "tables_involved": [
+                "orders"
+              ],
+              "depends_on": []
+            }
+          ],
+          "reasoning": "The question can be answered with joins and aggregation.",
+          "estimated_complexity": "low"
+        }
+      },
+      {
+        "step": "generate_sql",
+        "phase": "sql_generation",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "sql": "SELECT strftime('%Y-%m', o.order_date) AS month, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_date) = '2024' GROUP BY month ORDER BY month"
+        }
+      },
+      {
+        "step": "validate_sql",
+        "phase": "validation",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "is_valid": true,
+          "issues": [],
+          "revised_by_reviewer": false
+        }
+      },
+      {
+        "step": "execute_sql",
+        "phase": "execution",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "row_count": 12,
+          "truncated": false
+        }
+      },
+      {
+        "step": "verify_results",
+        "phase": "result_verification",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "is_verified": true,
+          "confidence": 0.9,
+          "issues": []
+        }
+      },
+      {
+        "step": "synthesize_answer",
+        "phase": "answer_synthesis",
+        "attempt": 0,
+        "success": true,
+        "error": null,
+        "output": {
+          "answer": "Found 12 results. Top: month 2024-01, revenue 33,916.39; month 2024-02, revenue 17,593.07; month 2024-03, revenue 47,446.75 (and 9 more).",
+          "confidence": 0.85,
+          "caveats": []
+        }
+      }
+    ],
+    "llm_usage": {
+      "llm_calls": 6,
+      "prompt_tokens": 3036,
+      "completion_tokens": 248,
+      "total_tokens": 3284,
+      "calls_by_purpose": {
+        "intent": 1,
+        "plan": 1,
+        "generate": 1,
+        "validate": 1,
+        "verify": 1,
+        "synthesize": 1
+      }
+    }
+  }
+]
